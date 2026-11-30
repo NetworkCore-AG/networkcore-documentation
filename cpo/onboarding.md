@@ -82,6 +82,9 @@ To update your token, versions URL or roles, for example to add a second party I
   `PUT` or `PATCH` on `/2.2.1/locations/{country_code}/{party_id}/{location_id}`, adding
   `/{evse_uid}` and `/{connector_id}` for a single charge point or connector.
 - **Status changes, including plug-in.** Push every charge point status change within 10 seconds. When a vehicle is plugged in before a session is authorized, report `BLOCKED` (or `CHARGING`), not `AVAILABLE`. NetworkCore uses this to start charging for drivers who plug in and tap Start.
+- **Opening hours (optional).** Send `opening_times` (OCPI `Hours`) and `charging_when_closed` on
+  the Location. NetworkCore shows them on the station's page in your back office and passes them to
+  distribution partners. They are information for drivers: a session can still start outside them.
 - **Tariffs** are pulled from your `tariffs` endpoint every hour. To publish a change sooner, push
   it to NetworkCore with `PUT /2.2.1/tariffs/{country_code}/{party_id}/{tariff_id}`.
 

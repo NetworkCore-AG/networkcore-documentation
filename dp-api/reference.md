@@ -200,6 +200,13 @@ Chargers near a point or inside a map area, with current status.
     "address": "Av. Ejemplo 100, Ciudad de México",
     "coordinates": { "lat": 19.4402, "lng": -99.2038 },
     "country": "MX", "time_zone": "America/Mexico_City",
+    "opening_times": {
+      "twentyfourseven": false,
+      "regular_hours": [{ "weekday": 1, "period_begin": "07:00", "period_end": "22:00" }],
+      "exceptional_openings": [],
+      "exceptional_closings": [{ "period_begin": "2026-12-24T06:00:00Z", "period_end": "2026-12-26T06:00:00Z" }]
+    },
+    "charging_when_closed": true,
     "payment_url": "https://pay.example.com/l/LOC-CDMX-0142",
     "charge_points": [{
       "id": "MX*EXA*E0142A",
@@ -222,6 +229,13 @@ published; do not build or rewrite it.
 `evse_id` is the charging partner's own ID for the charge point, for display. `physical_reference`
 is the number or label printed on the charge point. Both are `null` when the charging partner does
 not send them. Use `id` to refer to a charge point.
+
+`opening_times` is when the charge points can be accessed for charging, in the OCPI `Hours` format,
+or `null` when the charging partner does not send them. `regular_hours` use `weekday` 1 (Monday) to
+7 (Sunday) and `HH:MM` in the location's `time_zone`; a day without an entry is closed. Exceptional
+openings and closings are in UTC, with an exclusive `period_end`. `charging_when_closed` says whether
+a car keeps charging after closing time, `true` when not sent. The hours are information for
+drivers: a session can still start outside them. A change sends `location.updated`.
 
 ### `GET /locations/{id}`
 
