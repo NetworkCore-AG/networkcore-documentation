@@ -27,8 +27,8 @@ Each test charge point is its own location, `NC-` plus its name, for example `NC
 | `SBX-HOLD` | Final cost is held for review. | `COMPLETED` with `total_cost: null` and `total_cost_status: IN_REVIEW` |
 | `SBX-NOTARIFF` | No tariff available at start. | `422 NO_TARIFF` |
 | `SBX-MX` | Normal charge in Mexico City, priced in MXN. | Same as `SBX-OK` |
-| `SBX-PLUG` | Car plugged in. Start without `charge_point_id`. | Charge point detected: `201 PENDING`, then same as `SBX-OK` |
-| `SBX-PLUG2` | Two cars plugged in at once. Location `NC-SBX-PLUG2` has two charge points. | `409 CHARGE_POINT_NOT_DETECTED` with two `candidates`. Send one with the same `reference`. |
+| `SBX-PLUG` | Car plugged in. Call `GET /sessions/suggestion` with the coordinates of `NC-SBX-PLUG`. | `suggestion` is `SBX-PLUG`; starting it is the same as `SBX-OK` |
+| `SBX-PLUG2` | Two cars plugged in at once. Location `NC-SBX-PLUG2` has two charge points. | `suggestion` is `null` with two `candidates`. Start the one the driver picks. |
 
 **Also test on any charge point**
 
