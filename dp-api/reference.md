@@ -368,13 +368,13 @@ What a charge will cost your driver at this connector, with your agreement appli
 
 ### `POST /sessions`
 
-Start charging. We send the start command to the charger. Send the charge point the driver chose, or let us detect it: see [Plug in, tap Start](#plug-in-tap-start-coming-soon).
+Start charging. We send the start command to the charger. Send the charge point the driver chose, or let us detect it: see [Plug in, tap Start](#plug-in-tap-start).
 
 | Body field | Meaning |
 | --- | --- |
 | `reference` **required** | Your order ID. Unique per partner. Same reference = same answer. |
 | `location_id` **required** | |
-| `charge_point_id` **required, unless detected** | The charge point's `id` as returned by `GET /locations`. Leave out to let us detect it (coming soon). |
+| `charge_point_id` **required, unless detected** | The charge point's `id` as returned by `GET /locations`. Leave out to let us detect it. |
 | `connector_id` **required, unless detected** | |
 | `driver_ref` **required** | The person or account paying. Keep it stable across sessions and cars. |
 
@@ -384,8 +384,9 @@ Start charging. We send the start command to the charger. Send the charge point 
 | Body field | Meaning |
 | --- | --- |
 | `billing_details` (coming soon) | Send the driver's tax data and the tax invoice is issued automatically when the session completes. Same fields as [`PUT /sessions/{id}/billing_details`](#put-sessionsidbillingdetails-coming-soon). |
-| `plugged_at` (coming soon) | When the car was plugged in, ISO 8601, as the car reports it. Recommended when you leave out `charge_point_id`. |
-| `connector` (coming soon) | The car's connector, same values as `GET /locations` (`CCS2`, `TYPE2`, `CHADEMO`, `GBT`…). Used only when we detect the charge point. |
+| `plugged_at` | When the car was plugged in, ISO 8601, as the car reports it. Recommended when you leave out `charge_point_id`. |
+| `connector` | The car's connector, same values as `GET /locations` (`CCS2`, `TYPE2`, `CHADEMO`, `GBT`…). Used only when we detect the charge point. |
+| `position` | Where the driver is when tapping Start: `latitude`, `longitude`, `accuracy_m`, `captured_at` (ISO 8601) and `source` (`VEHICLE` or `PHONE`). We check the driver is at the location before starting. |
 
 </details>
 
@@ -419,7 +420,8 @@ HTTP 201
 | `CHARGE_POINT_NOT_FOUND` | 404 |
 | `CONNECTOR_NOT_FOUND` | 404 |
 | `CHARGE_POINT_OCCUPIED` | 409 |
-| `CHARGE_POINT_NOT_DETECTED` (coming soon: we could not tell which charge point the car is plugged into; the error lists `candidates`) | 409 |
+| `CHARGE_POINT_NOT_DETECTED` (we could not tell which charge point the car is plugged into; the error lists `candidates`) | 409 |
+| `DRIVER_NOT_AT_LOCATION` (`position` is too far from the location) | 409 |
 | `AMBIGUOUS_LOCATION` (`location_id` belongs to more than one charging partner) | 409 |
 | `LOCATION_BLOCKED` | 409 |
 | `REQUEST_IN_PROGRESS` | 409 |
@@ -428,13 +430,13 @@ HTTP 201
 | `PRICING_UNAVAILABLE` (could not price the session, retry shortly) | 503 |
 | `BLOCKS_UNAVAILABLE` (could not check whether the charge point is blocked, retry shortly) | 503 |
 
-### Plug in, tap Start (coming soon)
+### Plug in, tap Start
 
-For car makers and apps that know when the car is plugged in. The driver plugs in and taps Start. No charger to pick.
+The driver plugs in and taps Start, in the car or in your app. No charger to pick.
 
-1. Find the location from the car's GPS once: `GET /locations?lat=19.4402&lng=-99.2038&radius_km=0.2`.
-2. When the driver taps Start, call `POST /sessions` with `reference`, `location_id`, `driver_ref`, `plugged_at` and `connector`, without `charge_point_id`.
-3. We find the charge point that turned occupied when the car was plugged in, and start it. Show the driver "Charging at {physical_reference}".
+1. Find the location from the driver's position once: `GET /locations?lat=19.4402&lng=-99.2038&radius_km=0.2`.
+2. When the driver taps Start, call `POST /sessions` with `reference`, `location_id`, `driver_ref`, `plugged_at`, `connector` and `position`, without `charge_point_id`.
+3. We check the driver is at the location, find the charge point that turned occupied when the car was plugged in, and start it. Show the driver "Charging at {physical_reference}".
 4. If we can't tell which one, you get `409 CHARGE_POINT_NOT_DETECTED` with `candidates`. Show them, then send the driver's pick with the same `reference` and its `charge_point_id`. Don't resend the same request.
 
 ```json
@@ -450,6 +452,13 @@ HTTP 409
   }
 }
 ```
+
+| Where the driver taps Start | `position.source` | Position from |
+| --- | --- | --- |
+| The car's screen | `VEHICLE` | The car's GPS |
+| Your phone app | `PHONE` | The phone's GPS, once the driver allows location |
+
+**Position.** If the driver is more than 150 m plus `accuracy_m` away from the location, you get `409 DRIVER_NOT_AT_LOCATION` and nothing starts. Without `position` (location not allowed, no GPS signal in a car park) the session still starts. We keep only whether the check passed, never the coordinates.
 
 **Safety.** If the car sees no current within 60 seconds of `session.started`, call `POST /sessions/{id}/stop`.
 
