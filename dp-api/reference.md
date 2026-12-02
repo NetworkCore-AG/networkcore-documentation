@@ -384,7 +384,7 @@ Start charging. We send the start command to the charger. Send the charge point 
 | Body field | Meaning |
 | --- | --- |
 | `billing_details` (coming soon) | Send the driver's tax data and the tax invoice is issued automatically when the session completes. Same fields as [`PUT /sessions/{id}/billing_details`](#put-sessionsidbillingdetails-coming-soon). |
-| `position` | Where the driver is when starting: `latitude`, `longitude`, `accuracy_m`, `captured_at` (ISO 8601) and `source` (`VEHICLE` or `PHONE`). We check the driver is at the location before starting. |
+| `position` | Where the driver is when starting: `latitude`, `longitude`, `accuracy_m`, `captured_at` (ISO 8601) and `source` (`VEHICLE` or `PHONE`). We check the driver is at the location before starting and keep only the result, never the coordinates. |
 
 </details>
 
@@ -434,8 +434,6 @@ The driver opens your app or the car's charging screen at the charger. You show 
 1. When the charging screen opens, call `GET /sessions/suggestion` with the driver's position.
 2. At one of our locations, you get the location and the charge point that just turned occupied. Show "Charge at {physical_reference}?".
 3. On the driver's tap, call `POST /sessions` with that `charge_point_id`, `connector_id` and the same `position`.
-4. No charge point turned occupied yet (the car isn't plugged in, or two were plugged in at once): show `candidates` and let the driver pick, or call again when the driver comes back to the screen. We don't push suggestions.
-5. Not at one of our locations: you get the `nearby` ones.
 
 #### `GET /sessions/suggestion`
 
@@ -466,13 +464,14 @@ HTTP 200
 }
 ```
 
-Away from our locations, `location` and `suggestion` are `null`, `candidates` is empty and `nearby` lists the closest locations with their `distance_m`.
-
-**Position.** `POST /sessions` with a `position` more than 150 m plus `accuracy_m` away from the location returns `409 DRIVER_NOT_AT_LOCATION` and nothing starts. Without a position (location not allowed, no GPS signal in a car park) the session still starts. We keep only whether the check passed, never the coordinates.
-
-**Safety.** If the car sees no current within 60 seconds of `session.started`, call `POST /sessions/{id}/stop`.
-
-**Several cars, one account.** Send the same `driver_ref`. Each car's charge is its own session.
+| When | Do |
+| --- | --- |
+| `suggestion` is `null` (car not plugged in yet, or two plugged in at once) | Show `candidates`. Call again when the screen reopens. |
+| `location` is `null` (away from our locations) | Show `nearby`. |
+| `409 DRIVER_NOT_AT_LOCATION` (more than 150 m plus `accuracy_m` away) | Call `GET /sessions/suggestion` again and show what it returns. |
+| No position (location not allowed, no GPS) | Leave out `position`. The session still starts. |
+| No current 60 seconds after `session.started` | Call `POST /sessions/{id}/stop`. |
+| Several cars on one account | Send the same `driver_ref`. |
 
 ### `GET /sessions/{id}`
 
