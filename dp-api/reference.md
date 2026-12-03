@@ -27,9 +27,10 @@ A read API key gives Data, a write key gives Full charging. Keys start with `nc_
 | [Prices](#prices) | ✓ | ✓ |
 | [Data webhooks](#data-webhooks) | ✓ | ✓ |
 | [Sessions](#sessions) | | ✓ |
+| ↳ [One tap charge](#one-tap-charge) | | ✓ |
+| ↳ [Pay after charging](#pay-after-charging-optional) (optional) | | ✓ |
 | [Live session updates](#live-session-updates) | | ✓ |
 | [Payments](#payments) (optional) | | ✓ |
-| [Pay after charging](#pay-after-charging) (optional) | | ✓ |
 | [Receipts and tax invoices](#receipts-and-tax-invoices) (optional) | | ✓ |
 | [Disputes](#disputes) (optional) | | ✓ |
 | [Station feedback](#station-feedback) (optional) | | ✓ |
@@ -76,7 +77,7 @@ One shape everywhere:
 
 A missing or invalid key returns `401 UNAUTHORIZED`. A read key on a write endpoint returns
 `403 FORBIDDEN`. A blocked partner gets `403 DP_BLOCKED` everywhere except reading and stopping its
-sessions and `POST /payments`. Too many requests returns `429`.
+sessions, `POST /payments` and `POST /sessions/{id}/payment-failed`. Too many requests returns `429`.
 
 ### Headers
 
@@ -415,6 +416,7 @@ HTTP 201
 | `NO_AGREEMENT` | 422 |
 | `NO_TARIFF` | 422 |
 | `LOCATION_NOT_FOUND` | 404 |
+| `PAYMENT_REQUIRED` (the driver is blocked over a failed payment; lists `unpaid_session_ids`) | 402 |
 | `CHARGE_POINT_NOT_FOUND` | 404 |
 | `CONNECTOR_NOT_FOUND` | 404 |
 | `CHARGE_POINT_OCCUPIED` | 409 |
@@ -426,52 +428,7 @@ HTTP 201
 | `SESSION_START_FAILED` | 502 |
 | `PRICING_UNAVAILABLE` (could not price the session, retry shortly) | 503 |
 | `BLOCKS_UNAVAILABLE` (could not check whether the charge point is blocked, retry shortly) | 503 |
-
-### One tap charge
-
-The driver opens your app or the car's charging screen at the charger. You show the charge point we think is theirs, and one tap starts it. No searching, no picking.
-
-1. When the charging screen opens, call `GET /sessions/suggestion` with the driver's position.
-2. At one of our locations, you get the location and the charge point that just turned occupied. Show "Charge at {physical_reference}?".
-3. On the driver's tap, call `POST /sessions` with that `charge_point_id`, `connector_id` and the same `position`.
-
-#### `GET /sessions/suggestion`
-
-Nothing starts. Call it as often as the screen opens.
-
-| Query | Meaning |
-| --- | --- |
-| `lat`, `lng` **required** | The driver's position. |
-| `accuracy_m` | The position's accuracy, in meters. |
-| `source` | `VEHICLE` (the car's GPS) or `PHONE` (the phone's GPS, once the driver allows location). |
-| `connector` | The car's connector (`CCS2`, `TYPE2`, `CHADEMO`, `GBT`…), to leave out charge points it can't use. |
-| `plugged_at` | When the car was plugged in, ISO 8601, if the car knows it. |
-
-```json
-HTTP 200
-{
-  "data": {
-    "location": { "id": "LOC-CDMX-0142", "name": "Plaza Polanco", "distance_m": 18 },
-    "suggestion": {
-      "charge_point_id": "MX*EXA*E0142A", "connector_id": "1", "physical_reference": "A1",
-      "connector": "CCS2", "status": "BLOCKED", "status_changed_at": "2026-10-01T15:29:41Z"
-    },
-    "candidates": [
-      { "charge_point_id": "MX*EXA*E0142B", "connector_id": "1", "physical_reference": "A2", "connector": "CCS2", "status": "AVAILABLE" }
-    ],
-    "nearby": []
-  }
-}
-```
-
-| When | Do |
-| --- | --- |
-| `suggestion` is `null` (car not plugged in yet, or two plugged in at once) | Show `candidates`. Call again when the screen reopens. |
-| `location` is `null` (away from our locations) | Show `nearby`. |
-| `409 DRIVER_NOT_AT_LOCATION` (more than 150 m plus `accuracy_m` away) | Call `GET /sessions/suggestion` again and show what it returns. |
-| No position (location not allowed, no GPS) | Leave out `position`. The session still starts. |
-| No current 60 seconds after `session.started` | Call `POST /sessions/{id}/stop`. |
-| Several cars on one account | Send the same `driver_ref`. |
+| `DRIVER_STATUS_UNAVAILABLE` (could not check whether the driver is blocked, retry shortly) | 503 |
 
 ### `GET /sessions/{id}`
 
@@ -543,6 +500,121 @@ Wholesale partners only: the price you charged your driver.
 | `amount` **required** | Incl. VAT |
 | `currency` **required** | |
 
+### One tap charge
+
+The driver opens your app or the car's charging screen at the charger. You show the charge point we think is theirs, and one tap starts it. No searching, no picking.
+
+1. When the charging screen opens, call `GET /sessions/suggestion` with the driver's position.
+2. At one of our locations, you get the location and the charge point that just turned occupied. Show "Charge at {physical_reference}?".
+3. On the driver's tap, call `POST /sessions` with that `charge_point_id`, `connector_id` and the same `position`.
+
+#### `GET /sessions/suggestion`
+
+Nothing starts. Call it as often as the screen opens.
+
+| Query | Meaning |
+| --- | --- |
+| `lat`, `lng` **required** | The driver's position. |
+| `accuracy_m` | The position's accuracy, in meters. |
+| `source` | `VEHICLE` (the car's GPS) or `PHONE` (the phone's GPS, once the driver allows location). |
+| `connector` | The car's connector (`CCS2`, `TYPE2`, `CHADEMO`, `GBT`…), to leave out charge points it can't use. |
+| `plugged_at` | When the car was plugged in, ISO 8601, if the car knows it. |
+
+```json
+HTTP 200
+{
+  "data": {
+    "location": { "id": "LOC-CDMX-0142", "name": "Plaza Polanco", "distance_m": 18 },
+    "suggestion": {
+      "charge_point_id": "MX*EXA*E0142A", "connector_id": "1", "physical_reference": "A1",
+      "connector": "CCS2", "status": "BLOCKED", "status_changed_at": "2026-10-01T15:29:41Z"
+    },
+    "candidates": [
+      { "charge_point_id": "MX*EXA*E0142B", "connector_id": "1", "physical_reference": "A2", "connector": "CCS2", "status": "AVAILABLE" }
+    ],
+    "nearby": []
+  }
+}
+```
+
+| When | Do |
+| --- | --- |
+| `suggestion` is `null` (car not plugged in yet, or two plugged in at once) | Show `candidates`. Call again when the screen reopens. |
+| `location` is `null` (away from our locations) | Show `nearby`. |
+| `409 DRIVER_NOT_AT_LOCATION` (more than 150 m plus `accuracy_m` away) | Call `GET /sessions/suggestion` again and show what it returns. |
+| No position (location not allowed, no GPS) | Leave out `position`. The session still starts. |
+| No current 60 seconds after `session.started` | Call `POST /sessions/{id}/stop`. |
+| Several cars on one account | Send the same `driver_ref`. |
+
+### Pay after charging (optional)
+
+For partners that charge the driver after the session, with their own payment provider. If a payment fails, tell us. The driver is blocked from starting new sessions until it is paid.
+
+1. The session is `COMPLETED`. Charge the driver.
+2. If the payment fails, call `POST /sessions/{id}/payment-failed`. The driver is blocked.
+3. While blocked, `POST /sessions` for that driver returns `402 PAYMENT_REQUIRED`. Show the driver what is unpaid.
+4. When you collect the payment, report it with [`POST /payments`](#payments), listing the session. The driver is unblocked when no unpaid session is left.
+
+#### `POST /sessions/{id}/payment-failed`
+
+Report that you could not collect a completed session from its driver. Needs a write key. No body. Returns `201` the first time and `200` if you already reported it, with the same answer. Reporting again never blocks the driver again.
+
+```json
+HTTP 201
+{
+  "data": {
+    "session_id": "ses_7Hq2Lx",
+    "payment_failed_at": "2026-10-02T09:15:00Z",
+    "driver": {
+      "driver_ref": "drv_4821",
+      "status": "BLOCKED",
+      "blocked_at": "2026-10-02T09:15:00Z",
+      "unpaid_session_ids": ["ses_7Hq2Lx"]
+    }
+  }
+}
+```
+
+| Error | HTTP |
+| --- | --- |
+| `SESSION_NOT_FOUND` | 404 |
+| `SESSION_WITHOUT_DRIVER` (the session has no `driver_ref`) | 409 |
+| `SESSION_NOT_COMPLETED` (only a `COMPLETED` session can have a failed payment) | 409 |
+
+#### `GET /drivers/{driver_ref}`
+
+Check a driver: `ACTIVE`, or `BLOCKED` with the sessions still unpaid. `blocked_at` is `null` when `ACTIVE`.
+
+```json
+{
+  "data": {
+    "driver_ref": "drv_4821",
+    "status": "BLOCKED",
+    "blocked_at": "2026-10-02T09:15:00Z",
+    "unpaid_session_ids": ["ses_7Hq2Lx"]
+  }
+}
+```
+
+Errors: `DRIVER_NOT_FOUND` 404 (this driver has not charged or been reported yet)
+
+#### Starting a session for a blocked driver
+
+The start is refused and nothing is started. The answer lists what is unpaid:
+
+```json
+HTTP 402
+{
+  "error": {
+    "code": "PAYMENT_REQUIRED",
+    "message": "This driver is blocked over a failed payment, until its sessions are paid"
+  },
+  "unpaid_session_ids": ["ses_7Hq2Lx"]
+}
+```
+
+If we cannot check the driver, you get `503 DRIVER_STATUS_UNAVAILABLE`. Retry shortly.
+
 ## Live session updates
 
 Every change to a running session reaches you as a webhook, and `GET /sessions/{id}` always returns the latest state.
@@ -582,7 +654,8 @@ Every change to a running session reaches you as a webhook, and `GET /sessions/{
 <summary>Payments (optional)</summary>
 
 Tell us which sessions you collected from drivers, so we can match your payment to them. Needs a
-write key.
+write key. Listing a session that was reported with `payment-failed` counts it as paid: the driver
+is unblocked when none is left.
 
 ### `POST /payments`
 
@@ -610,13 +683,6 @@ returns `200` with what was stored.
 | `INVALID_PARAMETER` | 422 |
 | `INVALID_SESSIONS` (a session is unknown or in another currency; nothing is stored) | 422 |
 | `REFERENCE_REUSED` (same `reference`, different body) | 409 |
-
-</details>
-
-<details class="section" id="pay-after-charging" markdown="1">
-<summary>Pay after charging (optional, coming soon)</summary>
-
-Charge the driver after each session. If a payment fails, tell us and we pause charging for that driver until it's paid.
 
 </details>
 

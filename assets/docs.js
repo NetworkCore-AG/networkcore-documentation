@@ -74,6 +74,20 @@
     if (/^required/i.test(s.textContent.trim())) s.classList.add("tag", "tag-req");
   });
 
+  // a table row that starts with an arrow is a subsection of the row above it
+  doc.querySelectorAll("td:first-child").forEach(function (td) {
+    var n = td.firstChild;
+    if (n && n.nodeType === 3 && /^\s*↳\s*/.test(n.nodeValue)) {
+      n.nodeValue = n.nodeValue.replace(/^\s*↳\s*/, "");
+      var arrow = document.createElement("span");
+      arrow.className = "sub-arrow";
+      arrow.textContent = "↳";
+      arrow.setAttribute("aria-hidden", "true");
+      td.insertBefore(arrow, td.firstChild);
+      td.parentNode.classList.add("sub-row");
+    }
+  });
+
   // ---- endpoint headings: method badge + path ----------------------------
   doc.querySelectorAll("h3, h4").forEach(function (h) {
     var code = h.querySelector("code");
@@ -172,17 +186,27 @@
     var targets = Array.prototype.slice.call(doc.querySelectorAll("h2[id], details.section[id]"));
     if (targets.length >= 3) {
       var links = [];
-      targets.forEach(function (el) {
+      function addItem(el, sub) {
         var src = el.tagName === "DETAILS" ? el.querySelector("summary") : el;
         var clone = src.cloneNode(true);
         clone.querySelectorAll(".tag, .anchor").forEach(function (n) { n.remove(); });
         var li = document.createElement("li");
+        if (sub) li.className = "sub";
         var a = document.createElement("a");
         a.href = "#" + el.id;
         a.textContent = clone.textContent.trim();
         li.appendChild(a);
         list.appendChild(li);
         links.push({ el: el, a: a });
+      }
+      targets.forEach(function (el) {
+        addItem(el, false);
+        // the flows inside Sessions (headings without a method badge) are listed under it
+        if (el.id === "sessions") {
+          for (var n = el.nextElementSibling; n && n.tagName !== "H2"; n = n.nextElementSibling) {
+            if (n.tagName === "H3" && n.id && !n.querySelector(".method")) addItem(n, true);
+          }
+        }
       });
       toc.hidden = false;
       var current = null;
