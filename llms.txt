@@ -1,20 +1,22 @@
 # NetworkCore
 
-> NetworkCore connects charge point operators (CPOs) with distribution partners (DPs): mobility apps, fleets and car makers. CPOs connect once over OCPI 2.2.1. Partners integrate one REST API.
+> NetworkCore connects charge point operators (CPOs) with distribution partners (DPs): mobility apps, fleets and car makers. CPOs connect once over OCPI 2.2.1. Partners integrate one REST API. Every page below is also served as plain Markdown.
 
-## How to connect
+### How to connect
 
 - **CPO**: NetworkCore is the eMSP. Base URL `https://ocpi.networkcore.org`. A three-token credentials handshake (Token A from the CPO, Token B from NetworkCore, Token C from the CPO), then standard OCPI modules: credentials, locations, tariffs, tokens, commands, sessions, cdrs. Header: `Authorization: Token <token>`.
 - **DP**: JSON over HTTPS. Base URL `https://dp.networkcore.org`. Header: `Authorization: Bearer <api_key>`. Two levels: Data (locations, availability, tariffs, quotes) and Full charging (start and stop sessions, webhooks, plus receipts and tax invoices, disputes and station feedback (coming soon)). Sessions run PENDING, ACTIVE, COMPLETED or FAILED; COMPLETED means charging ended, and `total_cost_status` (ESTIMATED, FINAL, IN_REVIEW, NO_CDR) says whether the cost is final. Amounts include VAT. Live session updates come by webhook; `GET /sessions/{id}` always has the latest state. Sandbox sessions send no webhooks; read them with `GET /sessions/{id}`. Requests are idempotent by `reference`. For one tap charge, `GET /sessions/suggestion` with the driver's position returns the location and the charge point that just turned occupied; the driver confirms and the app starts it with `POST /sessions`, whose optional `position` is checked against the location. Webhooks are signed per Standard Webhooks.
 
 ## Docs
 
-- [CPO onboarding](https://developers.networkcore.org/cpo/onboarding.html): handshake, tokens, charging flow, requirements.
-- [DP API reference](https://developers.networkcore.org/dp-api/reference.html): endpoints, conventions, webhooks, errors.
-- [Sandbox](https://developers.networkcore.org/sandbox.html): test stations and go-live checklists for partners and CPOs.
+- [Overview](https://developers.networkcore.org/README.md): the two ways to connect and the base URLs.
+- [CPO onboarding](https://developers.networkcore.org/cpo/onboarding.md): handshake, tokens, charging flow, requirements.
+- [DP API reference](https://developers.networkcore.org/dp-api/reference.md): endpoints, conventions, webhooks, errors.
+- [Sandbox](https://developers.networkcore.org/sandbox.md): test stations and go-live checklists for partners and CPOs.
+- [All pages in one file](https://developers.networkcore.org/llms-full.txt): the four pages above as one Markdown document.
+
+## Optional
+
 - [OCPI interactive reference](https://ocpi.networkcore.org/docs): the OCPI endpoints NetworkCore exposes.
-
-## Official source
-
-- Website: https://www.networkcore.org
-- Contact: https://www.networkcore.org/#contact
+- [NetworkCore website](https://www.networkcore.org): the official source.
+- [Contact](https://www.networkcore.org/#contact): questions about an integration.

@@ -1,2 +1,5 @@
 title: NetworkCore Docs
 description: Documentation for charge point operators and distribution partners connecting to NetworkCore.
+url: https://developers.networkcore.org
+baseurl: ""
+lang: en
