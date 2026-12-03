@@ -122,7 +122,7 @@ body as `GET /sessions/{id}`:
 }
 ```
 
-`receipt_url` and `tax_invoice` (coming soon)
+`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
 
 **Verifying signatures.** We follow the Standard Webhooks spec.
 Each request carries three headers: `webhook-id`, `webhook-timestamp` and `webhook-signature`. The
@@ -462,7 +462,7 @@ the last estimate).
 
 `cost_breakdown`: what `total_cost` is made of, once `FINAL`. `null` before that.
 
-`receipt_url` and `tax_invoice` (coming soon)
+`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
 
 Errors: `SESSION_NOT_FOUND` 404
 
@@ -657,7 +657,7 @@ Every change to a running session reaches you as a webhook, and `GET /sessions/{
 }
 ```
 
-`receipt_url` and `tax_invoice` (coming soon)
+`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
 
 <details class="section" id="payments" markdown="1">
 <summary>Payments (optional)</summary>
@@ -706,15 +706,24 @@ returns `200` with what was stored.
 </details>
 
 <details class="section" id="receipts-and-tax-invoices" markdown="1">
-<summary>Receipts and tax invoices (optional, coming soon)</summary>
+<summary>Receipts and tax invoices (optional)</summary>
 
 Every public price session gets a receipt automatically. The tax invoice is issued automatically
 once you send the driver's billing details, at session start or afterwards. For wholesale sessions
 you are the seller, so you issue your own.
 
-### `GET /sessions/{id}/receipt` (coming soon)
+### `GET /sessions/{id}/receipt`
 
-Returns the receipt PDF.
+Returns the receipt PDF for the driver. It is not a tax document.
+
+It exists once `total_cost` is `FINAL` on a public price session. From then on the session has its
+`receipt_url`, and the session webhook for that change carries it. Wholesale sessions have no
+receipt and `receipt_url` stays `null`.
+
+| Error | HTTP |
+| --- | --- |
+| `RECEIPT_NOT_AVAILABLE` (`receipt_url` is still `null`) | 409 |
+| `SESSION_NOT_FOUND` | 404 |
 
 ### `PUT /sessions/{id}/billing_details` (coming soon)
 
