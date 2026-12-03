@@ -417,6 +417,7 @@ HTTP 201
 | `NO_TARIFF` | 422 |
 | `LOCATION_NOT_FOUND` | 404 |
 | `PAYMENT_REQUIRED` (the driver is blocked over a failed payment; lists `unpaid_session_ids`) | 402 |
+| `DRIVER_BLOCKED` (you blocked the driver in the Partners portal) | 403 |
 | `CHARGE_POINT_NOT_FOUND` | 404 |
 | `CONNECTOR_NOT_FOUND` | 404 |
 | `CHARGE_POINT_OCCUPIED` | 409 |
@@ -555,6 +556,11 @@ For partners that charge the driver after the session, with their own payment pr
 3. While blocked, `POST /sessions` for that driver returns `402 PAYMENT_REQUIRED`. Show the driver what is unpaid.
 4. When you collect the payment, report it with [`POST /payments`](#payments), listing the session. The driver is unblocked when no unpaid session is left.
 
+In the Partners portal, **Drivers** lists your drivers with what they owe. There you can also:
+
+- **Unblock** a driver. They can start again, and their unpaid sessions stay until `POST /payments` lists them.
+- **Block** a driver by hand. `POST /sessions` for them returns `403 DRIVER_BLOCKED` until you unblock them there.
+
 #### `POST /sessions/{id}/payment-failed`
 
 Report that you could not collect a completed session from its driver. Needs a write key. No body. Returns `201` the first time and `200` if you already reported it, with the same answer. Reporting again never blocks the driver again.
@@ -583,7 +589,7 @@ HTTP 201
 
 #### `GET /drivers/{driver_ref}`
 
-Check a driver: `ACTIVE`, or `BLOCKED` with the sessions still unpaid. `blocked_at` is `null` when `ACTIVE`.
+Check a driver: `ACTIVE`, or `BLOCKED` with the sessions still unpaid. `blocked_at` is `null` when `ACTIVE`. A driver unblocked in the Partners portal is `ACTIVE` and keeps its `unpaid_session_ids`. One you blocked there is `BLOCKED`, with no unpaid sessions unless a payment also failed.
 
 ```json
 {
@@ -612,6 +618,8 @@ HTTP 402
   "unpaid_session_ids": ["ses_7Hq2Lx"]
 }
 ```
+
+A driver you blocked in the Partners portal gets `403 DRIVER_BLOCKED` instead, without `unpaid_session_ids`.
 
 If we cannot check the driver, you get `503 DRIVER_STATUS_UNAVAILABLE`. Retry shortly.
 
