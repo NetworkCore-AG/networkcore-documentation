@@ -550,6 +550,7 @@ HTTP 200
 ### Pay after charging (optional)
 
 For partners that charge the driver after the session, with their own payment provider. If a payment fails, tell us. The driver is blocked from starting new sessions until it is paid.
+Or use [our payment gateway](#our-payment-gateway-coming-soon).
 
 1. The session is `COMPLETED`. Charge the driver.
 2. If the payment fails, call `POST /sessions/{id}/payment-failed`. The driver is blocked.
@@ -661,11 +662,21 @@ Every change to a running session reaches you as a webhook, and `GET /sessions/{
 <details class="section" id="payments" markdown="1">
 <summary>Payments (optional)</summary>
 
+Charge your drivers with your own payment gateway and tell us with [`POST /payments`](#post-payments), or use ours.
+
+### Our payment gateway (coming soon)
+
+1. Call `POST /drivers/{driver_ref}/payment-method`. We return a `url`.
+2. Open it in your app. The driver saves the card on Stripe's page.
+3. When the session ends, we charge the card. If it fails, the driver is blocked until it is paid.
+
+You need no payment integration, and only Stripe sees the card.
+
+### `POST /payments`
+
 Tell us which sessions you collected from drivers, so we can match your payment to them. Needs a
 write key. Listing a session that was reported with `payment-failed` counts it as paid: the driver
 is unblocked when none is left.
-
-### `POST /payments`
 
 | Body field | Meaning |
 | --- | --- |
