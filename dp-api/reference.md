@@ -492,15 +492,6 @@ Stop charging. Returns `202` while the charger confirms.
 | `SESSION_NOT_LINKED` (charger has not reported the session yet, retry shortly) | 409 |
 | `SESSION_STOP_FAILED` | 502 |
 
-### `PUT /sessions/{id}/retail_total` (coming soon)
-
-Wholesale partners only: the price you charged your driver.
-
-| Body field | Meaning |
-| --- | --- |
-| `amount` **required** | Incl. VAT |
-| `currency` **required** | |
-
 ### One tap charge
 
 The driver opens your app or the car's charging screen at the charger. You show the charge point we think is theirs, and one tap starts it. No searching, no picking.
@@ -554,7 +545,7 @@ Or use [our payment gateway](#our-payment-gateway-coming-soon).
 
 1. The session is `COMPLETED`. Charge the driver.
 2. If the payment fails, call `POST /sessions/{id}/payment-failed`. The driver is blocked.
-3. While blocked, `POST /sessions` for that driver returns `402 PAYMENT_REQUIRED`. Show the driver what is unpaid.
+3. While blocked, `POST /sessions` for that driver returns `402 PAYMENT_REQUIRED`. Show the driver what is unpaid. We also send you [`driver.blocked`](#driver-events).
 4. When you collect the payment, report it with [`POST /payments`](#payments), listing the session. The driver is unblocked when no unpaid session is left.
 
 In the Partners portal, **Drivers** lists your drivers with what they owe. There you can also:
@@ -623,6 +614,12 @@ HTTP 402
 A driver you blocked in the Partners portal gets `403 DRIVER_BLOCKED` instead, without `unpaid_session_ids`.
 
 If we cannot check the driver, you get `503 DRIVER_STATUS_UNAVAILABLE`. Retry shortly.
+
+#### Driver events
+
+`driver.blocked` and `driver.unblocked` go to your webhook every time one of your drivers is
+blocked or unblocked, from the API or the Partners portal. `data` is the `GET /drivers/{driver_ref}`
+body. Events can arrive out of order: keep the one with the latest `created_at`.
 
 ## Live session updates
 
