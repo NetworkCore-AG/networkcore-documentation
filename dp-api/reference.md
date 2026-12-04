@@ -496,7 +496,7 @@ Stop charging. Returns `202` while the charger confirms.
 
 ### `PUT /sessions/{id}/retail_total`
 
-Wholesale partners only: the price you charged your driver, once the session is `COMPLETED`. Send it again to correct it. Returns the session with `retail_total`.
+Wholesale partners only: the price you charged your driver, once the session is `COMPLETED`. Send it again to correct it.
 
 | Body field | Meaning |
 | --- | --- |
