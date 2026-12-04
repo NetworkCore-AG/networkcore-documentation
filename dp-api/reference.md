@@ -122,7 +122,7 @@ body as `GET /sessions/{id}`:
 }
 ```
 
-`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
+`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice`: `null` until you send billing details, see [Tax invoices](#receipts-and-tax-invoices).
 
 **Verifying signatures.** We follow the Standard Webhooks spec.
 Each request carries three headers: `webhook-id`, `webhook-timestamp` and `webhook-signature`. The
@@ -384,7 +384,7 @@ Start charging. We send the start command to the charger. Send the charge point 
 
 | Body field | Meaning |
 | --- | --- |
-| `billing_details` (coming soon) | Send the driver's tax data and the tax invoice is issued automatically when the session completes. Same fields as [`PUT /sessions/{id}/billing_details`](#put-sessionsidbillingdetails-coming-soon). |
+| `billing_details` | The driver's tax data: the tax invoice is issued once the session's price is final. Same fields as [`PUT /sessions/{id}/billing_details`](#put-sessionsidbillingdetails). If no tax invoice is available, the session still starts and `tax_invoice` stays `null`. |
 | `position` | Where the driver is when starting: `latitude`, `longitude`, `accuracy_m`, `captured_at` (ISO 8601) and `source` (`VEHICLE` or `PHONE`). We check the driver is at the location before starting and keep only the result, never the coordinates. |
 
 </details>
@@ -462,7 +462,7 @@ the last estimate).
 
 `cost_breakdown`: what `total_cost` is made of, once `FINAL`. `null` before that.
 
-`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
+`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice`: `null` until you send billing details, see [Tax invoices](#receipts-and-tax-invoices).
 
 `retail_total`: wholesale only, what you sent in [`PUT /sessions/{id}/retail_total`](#put-sessionsidretail_total). `null` until then.
 
@@ -672,7 +672,7 @@ Every change to a running session reaches you as a webhook, and `GET /sessions/{
 }
 ```
 
-`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
+`receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice`: `null` until you send billing details, see [Tax invoices](#receipts-and-tax-invoices).
 
 <details class="section" id="payments" markdown="1">
 <summary>Payments (optional)</summary>
@@ -752,9 +752,10 @@ returns `200` with what was stored.
 <details class="section" id="receipts-and-tax-invoices" markdown="1">
 <summary>Receipts and tax invoices (optional)</summary>
 
-Every public price session gets a receipt automatically. The tax invoice is issued automatically
-once you send the driver's billing details, at session start or afterwards. For wholesale sessions
-you are the seller, so you issue your own.
+Every public price session gets a receipt automatically. A tax invoice (CFDI) is issued by the
+operator's invoicing app once you send the driver's billing details, at session start or
+afterwards, and the price is final. For wholesale sessions you are the seller, so you issue your
+own. In sandbox the tax invoice is a sample, issued at once, without webhooks.
 
 ### `GET /sessions/{id}/receipt`
 
@@ -769,19 +770,19 @@ receipt and `receipt_url` stays `null`.
 | `RECEIPT_NOT_AVAILABLE` (`receipt_url` is still `null`) | 409 |
 | `SESSION_NOT_FOUND` | 404 |
 
-### `PUT /sessions/{id}/billing_details` (coming soon)
+### `PUT /sessions/{id}/billing_details`
 
-Send or correct the driver's tax data.
+Send or correct the driver's tax data, until the tax invoice is issued. Write key.
 
 | Body field | Meaning |
 | --- | --- |
-| `tax_id` **required** | e.g. RFC in Mexico |
-| `legal_name` **required** | |
-| `postal_code` **required** | |
-| `tax_regime` **required in Mexico** | |
-| `invoice_use` **required in Mexico** | |
-| `email` | Where to send the tax invoice |
-| `country` | ISO code, e.g. `MX` |
+| `tax_id` **required** | RFC |
+| `legal_name` **required** | As registered with the SAT |
+| `postal_code` **required** | Of the tax address, 5 digits |
+| `tax_regime` **required** | SAT régimen fiscal, e.g. `612` |
+| `invoice_use` **required** | SAT uso del CFDI, e.g. `G03` |
+| `email` | |
+| `country` | `MX`, the default. Only Mexican CFDI for now |
 
 ```json
 {
@@ -796,22 +797,26 @@ Send or correct the driver's tax data.
 | Error | HTTP |
 | --- | --- |
 | `INVALID_BILLING_DETAILS` | 422 |
-| `TAX_INVOICE_NOT_AVAILABLE` (wholesale session) | 409 |
+| `TAX_INVOICE_NOT_AVAILABLE` (wholesale, failed or not in MXN, or the operator issues none through NetworkCore) | 409 |
 | `TAX_INVOICE_ALREADY_ISSUED` | 409 |
+| `TAX_INVOICE_IN_PROGRESS` (being issued, try again shortly) | 409 |
 | `SESSION_NOT_FOUND` | 404 |
 
-### `GET /sessions/{id}/tax_invoice` (coming soon)
+`tax_invoice.status` is `REQUESTED`, then `ISSUED` with its `url`, or `FAILED` with
+`error: { code, message }`: correct the details and send them again.
 
-Returns the tax invoice PDF once issued.
+### `GET /sessions/{id}/tax_invoice`
+
+Returns the tax invoice PDF once `tax_invoice` has its `url`.
 
 | Error | HTTP |
 | --- | --- |
 | `TAX_INVOICE_NOT_READY` | 409 |
 | `SESSION_NOT_FOUND` | 404 |
 
-### Event `tax_invoice.issued` (coming soon)
+### Event `tax_invoice.issued`
 
-Carries `reference` and the tax invoice `url`.
+Sent once, when the PDF is ready. Carries `session_id`, `reference` and the tax invoice `url`.
 
 </details>
 
