@@ -464,6 +464,8 @@ the last estimate).
 
 `receipt_url`: the driver's receipt, see [Receipts](#receipts-and-tax-invoices). `tax_invoice` (coming soon)
 
+`retail_total`: wholesale only, what you sent in [`PUT /sessions/{id}/retail_total`](#put-sessionsidretail_total). `null` until then.
+
 Errors: `SESSION_NOT_FOUND` 404
 
 ### `GET /sessions`
@@ -491,6 +493,22 @@ Stop charging. Returns `202` while the charger confirms.
 | `SESSION_NOT_ACTIVE` | 409 |
 | `SESSION_NOT_LINKED` (charger has not reported the session yet, retry shortly) | 409 |
 | `SESSION_STOP_FAILED` | 502 |
+
+### `PUT /sessions/{id}/retail_total`
+
+Wholesale partners only: the price you charged your driver, once the session is `COMPLETED`. Send it again to correct it. Returns the session with `retail_total`.
+
+| Body field | Meaning |
+| --- | --- |
+| `amount` **required** | Incl. VAT |
+| `currency` **required** | The session's `currency` |
+
+| Error | HTTP |
+| --- | --- |
+| `SESSION_NOT_FOUND` | 404 |
+| `SESSION_NOT_WHOLESALE` | 409 |
+| `SESSION_NOT_COMPLETED` | 409 |
+| `INVALID_PARAMETER` | 422 |
 
 ### One tap charge
 
