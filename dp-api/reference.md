@@ -847,11 +847,11 @@ Carries `reference`, `status` and `outcome`.
 </details>
 
 <details class="section" id="station-feedback" markdown="1">
-<summary>Station feedback (optional, coming soon)</summary>
+<summary>Station feedback (optional)</summary>
 
 Let drivers rate a station and report a problem.
 
-### `GET /feedback/form` (coming soon)
+### `GET /feedback/form`
 
 The form to show the driver: a rating, the possible problems and the messages. Show it as given.
 
@@ -881,7 +881,7 @@ The form to show the driver: a rating, the possible problems and the messages. S
 }
 ```
 
-### `POST /feedback` (coming soon)
+### `POST /feedback`
 
 Send a driver's rating of a charge point, after a session or at any time. Needs a write key.
 
@@ -913,9 +913,9 @@ Returns `201`.
 | Error | HTTP |
 | --- | --- |
 | `MISSING_FIELD` | 422 |
-| `INVALID_PARAMETER` (rating out of range or unknown problem code) | 422 |
+| `INVALID_PARAMETER` (rating out of range, unknown or repeated problem code) | 422 |
 | `LOCATION_NOT_FOUND` | 404 |
 | `CHARGE_POINT_NOT_FOUND` | 404 |
-| `SESSION_NOT_FOUND` | 404 |
+| `SESSION_NOT_FOUND` (not this driver's session at this charge point) | 404 |
 
 </details>
