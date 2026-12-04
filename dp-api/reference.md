@@ -559,7 +559,7 @@ HTTP 200
 ### Pay after charging (optional)
 
 For partners that charge the driver after the session, with their own payment provider. If a payment fails, tell us. The driver is blocked from starting new sessions until it is paid.
-Or use [our payment gateway](#our-payment-gateway-coming-soon).
+Or use [our payment gateway](#our-payment-gateway).
 
 1. The session is `COMPLETED`. Charge the driver.
 2. If the payment fails, call `POST /sessions/{id}/payment-failed`. The driver is blocked.
@@ -679,13 +679,42 @@ Every change to a running session reaches you as a webhook, and `GET /sessions/{
 
 Charge your drivers with your own payment gateway and tell us with [`POST /payments`](#post-payments), or use ours.
 
-### Our payment gateway (coming soon)
+### Our payment gateway
 
-1. Call `POST /drivers/{driver_ref}/payment-method`. We return a `url`.
-2. Open it in your app. The driver saves the card on Stripe's page.
-3. When the session ends, we charge the card. If it fails, the driver is blocked until it is paid.
+Ask us to turn it on for your account. Then:
 
-You need no payment integration, and only Stripe sees the card.
+1. Call [`POST /drivers/{driver_ref}/card_setup`](#post-driversdriver_refcard_setup). We return a `url`.
+2. Open it in your app. The driver saves the card on Stripe's page and goes back to your `success_url`.
+3. When the session's `total_cost_status` is `FINAL`, we charge the card for `total_cost`.
+4. If the charge fails, the driver is blocked, as in [Pay after charging](#pay-after-charging-optional). We try again after 1, 3 and 7 days, and at once when the driver saves a new card. A paid charge unblocks the driver.
+
+You need no payment integration, and only Stripe sees the card. Don't charge these drivers yourself or report their sessions with `payment-failed`.
+
+#### `POST /drivers/{driver_ref}/card_setup`
+
+Open a page where the driver saves a card. Needs a write key. Call it again for a new card: the newest card is the one charged.
+
+| Body field | Meaning |
+| --- | --- |
+| `success_url` **required** | https URL the driver goes to once the card is saved |
+| `cancel_url` **required** | https URL the driver goes to when they leave without saving one |
+
+```json
+HTTP 201
+{
+  "data": {
+    "url": "https://checkout.stripe.com/c/pay/cs_live_a1B2c3",
+    "expires_at": "2026-12-05T10:00:00Z"
+  }
+}
+```
+
+With a test key the page is in Stripe's test mode (card `4242 4242 4242 4242`). Sandbox sessions are never charged.
+
+| Error | HTTP |
+| --- | --- |
+| `GATEWAY_NOT_ENABLED` (your drivers don't pay through our gateway) | 409 |
+| `INVALID_PARAMETER` | 422 |
 
 ### `POST /payments`
 
