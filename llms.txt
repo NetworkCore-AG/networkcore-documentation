@@ -20,3 +20,4 @@
 - [OCPI interactive reference](https://ocpi.networkcore.org/docs): the OCPI endpoints NetworkCore exposes.
 - [NetworkCore website](https://www.networkcore.org): the official source.
 - [Contact](https://www.networkcore.org/#contact): questions about an integration.
+- [Status](https://status.networkcore.org): live status of the services.

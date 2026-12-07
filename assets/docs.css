@@ -21,7 +21,7 @@
   --sans: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
   --display: "Poppins", "Inter", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --topbar: 56px;
+  --topbar: 67px;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -65,9 +65,10 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.65
 .skip:focus { left: 16px; }
 
 /* top bar */
-.topbar { position: sticky; top: 0; z-index: 30; height: var(--topbar); display: flex; align-items: center; gap: 12px; padding: 0 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.brand { display: inline-flex; align-items: center; }
-.logo { display: block; height: 20px; width: auto; }
+.topbar { position: sticky; top: 0; z-index: 30; height: var(--topbar); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 32px; background: var(--bg); background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.logo { display: block; height: 22px; width: auto; }
 .logo-white { display: none; }
 :root[data-theme="dark"] .logo-ink { display: none; }
 :root[data-theme="dark"] .logo-white { display: block; }
@@ -75,12 +76,13 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.65
   :root:not([data-theme="light"]) .logo-ink { display: none; }
   :root:not([data-theme="light"]) .logo-white { display: block; }
 }
-.brand-sub { font: 500 11px/16px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); padding-left: 12px; border-left: 1px solid var(--line); }
-.spacer { flex: 1; }
+.brand-sub { padding-left: 12px; border-left: 1px solid var(--line); font: 400 11px/18px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
 
 /* controls */
 .btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: transparent; color: var(--text); font: 550 14px/1 var(--sans); text-decoration: none; cursor: pointer; transition: background-color 120ms, border-color 120ms, color 120ms; }
 .btn:hover { background: var(--surface-hover); }
+.btn-contact { padding: 0 16px; background: var(--surface); border-color: var(--line-strong); color: var(--text); }
+.btn-contact:hover { background: var(--surface-hover); }
 .btn-primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .btn-primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
 .btn-sm { height: 28px; padding: 0 10px; font-size: 13px; }
@@ -118,6 +120,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.65
   .shell { display: block; padding: 0 20px; }
   .menu-btn { display: inline-flex; }
   .topbar { padding: 0 20px; }
+  .menu-btn { margin-left: -8px; }
   .sidebar { position: fixed; z-index: 25; top: var(--topbar); left: 0; width: min(86vw, 300px); height: calc(100vh - var(--topbar)); padding: 24px 16px; background: var(--surface); border-right: 1px solid var(--line); box-shadow: var(--shadow-large); transform: translateX(-102%); visibility: hidden; transition: transform 120ms, visibility 0s linear 120ms; }
   .sidebar.open { transform: none; visibility: visible; transition: transform 120ms; }
   .doc { padding-top: 28px; }
@@ -208,6 +211,8 @@ h2:hover > .anchor, h3:hover > .anchor, h4:hover > .anchor, .anchor:focus { opac
 
 /* footer */
 .site-footer { max-width: 1440px; margin: 0 auto; padding: 0 24px 40px; }
-.site-footer p { margin: 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 13px; }
+.site-footer .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 13px; }
+.site-footer p { margin: 0; }
 .site-footer a { color: var(--text-muted); }
+.site-footer a:hover { color: var(--text); }
 @media print { .topbar, .sidebar, .toc, .page-actions, .copy { display: none !important; } .shell { display: block; } }
