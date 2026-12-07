@@ -797,13 +797,23 @@ Send or correct the driver's tax data, until the tax invoice is issued. Write ke
 | Error | HTTP |
 | --- | --- |
 | `INVALID_BILLING_DETAILS` | 422 |
-| `TAX_INVOICE_NOT_AVAILABLE` (wholesale, failed or not in MXN, or the operator issues none through NetworkCore) | 409 |
+| `TAX_INVOICE_NOT_AVAILABLE` (wholesale, failed, closed without a charge record or not in MXN, or the operator issues none through NetworkCore) | 409 |
 | `TAX_INVOICE_ALREADY_ISSUED` | 409 |
 | `TAX_INVOICE_IN_PROGRESS` (being issued, try again shortly) | 409 |
 | `SESSION_NOT_FOUND` | 404 |
 
 `tax_invoice.status` is `REQUESTED`, then `ISSUED` with its `url`, or `FAILED` with
 `error: { code, message }`: correct the details and send them again.
+
+| `error.code` | Meaning |
+| --- | --- |
+| The operator's or the SAT's code | The tax data was refused: correct it |
+| `ALREADY_INVOICED` | The receipt was invoiced with other tax data: the operator must cancel it first |
+| `RECEIPT_CLOSED` | The receipt can no longer be invoiced (expired, canceled or in a global invoice) |
+| `NO_CDR` | The session closed without a charge record |
+| `NO_RECEIPT`, `APP_DISCONNECTED` | The operator's invoicing app issued no receipt, or is no longer connected |
+| `ISSUER_UNAVAILABLE` | The operator's invoicing app did not answer: send the details again later |
+| `TAX_INVOICE_PDF_UNAVAILABLE` | Issued, but its PDF could not be fetched: send the details again to retry |
 
 ### `GET /sessions/{id}/tax_invoice`
 
