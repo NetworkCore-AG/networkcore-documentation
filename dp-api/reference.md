@@ -821,17 +821,18 @@ Sent once, when the PDF is ready. Carries `session_id`, `reference` and the tax 
 </details>
 
 <details class="section" id="disputes" markdown="1">
-<summary>Disputes (optional, coming soon)</summary>
+<summary>Disputes (optional)</summary>
 
-### `POST /sessions/{id}/disputes` (coming soon)
+### `POST /sessions/{id}/disputes`
 
-Report a refund, chargeback or wrong charge on a session.
+Report a refund, chargeback or wrong charge on a `COMPLETED` session, up to 120 days after it
+ended. The session's money stays on hold until we decide. One open dispute per session.
 
 | Body field | Meaning |
 | --- | --- |
 | `type` **required** | `REFUND`, `CHARGEBACK`, `BILLING_ERROR` |
-| `amount` **required** | Disputed amount |
-| `reason` | |
+| `amount` **required** | Disputed amount, at most the session's `total_cost` |
+| `reason` | Up to 500 characters |
 
 ```json
 {
@@ -842,32 +843,31 @@ Report a refund, chargeback or wrong charge on a session.
     "type": "CHARGEBACK",
     "amount": 120.00,
     "currency": "MXN",
-    "status": "UNDER_REVIEW"
+    "reason": "Card reported stolen",
+    "status": "UNDER_REVIEW",
+    "created_at": "2026-12-07T15:04:11.000Z"
   }
 }
 ```
 
-### `GET /disputes/{id}` (coming soon)
+| Error | HTTP |
+| --- | --- |
+| `INVALID_PARAMETER` (also an `amount` over the session's `total_cost`) | 422 |
+| `SESSION_NOT_COMPLETED` | 409 |
+| `SESSION_NOT_PRICED` (no final price yet) | 409 |
+| `DISPUTE_WINDOW_CLOSED` | 409 |
+| `DISPUTE_ALREADY_OPEN` | 409 |
+| `SESSION_PRICE_CHANGED` (try again) | 409 |
+| `SESSION_NOT_FOUND` | 404 |
 
-One dispute. `status` is `UNDER_REVIEW`, `ACCEPTED` or `REJECTED`. Once decided, the response
-carries the outcome:
+### `GET /disputes/{id}`
 
-```json
-{
-  "data": {
-    "id": "dsp_31Kc",
-    "session_id": "ses_7Hq2Lx",
-    "reference": "ORDER-20261001-000231",
-    "type": "CHARGEBACK",
-    "amount": 120.00,
-    "currency": "MXN",
-    "status": "ACCEPTED",
-    "outcome": { "amount": 120.00, "currency": "MXN", "effect": "SET_OFF_NEXT_SETTLEMENT" }
-  }
-}
-```
+One dispute, same shape as above. `status` is `UNDER_REVIEW`, then `ACCEPTED` or `REJECTED`
+(coming soon).
 
-Errors: `DISPUTE_NOT_FOUND` 404
+| Error | HTTP |
+| --- | --- |
+| `DISPUTE_NOT_FOUND` | 404 |
 
 ### `GET /sessions/{id}/evidence` (coming soon)
 
