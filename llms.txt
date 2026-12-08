@@ -13,7 +13,8 @@
 - [CPO onboarding](https://developers.networkcore.org/cpo/onboarding.md): handshake, tokens, charging flow, requirements.
 - [DP API reference](https://developers.networkcore.org/dp-api/reference.md): endpoints, conventions, webhooks, errors.
 - [Sandbox](https://developers.networkcore.org/sandbox.md): test stations and go-live checklists for partners and CPOs.
-- [All pages in one file](https://developers.networkcore.org/llms-full.txt): the four pages above as one Markdown document.
+- [Service levels](https://developers.networkcore.org/service-levels.md): availability target, support, API change notice, continuity and payouts.
+- [All pages in one file](https://developers.networkcore.org/llms-full.txt): the pages above as one Markdown document.
 
 ## Optional
 
