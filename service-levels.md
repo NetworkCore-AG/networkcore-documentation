@@ -1,6 +1,6 @@
 # Service levels
 
-NetworkCore's service commitments for the Partner API and OCPI interfaces. These terms form part of the Technology Services Agreement between NetworkCore and the Partner. Where this page and your agreement differ, the agreement governs.
+NetworkCore's service commitments for the DP API and OCPI interfaces. These terms form part of the Technology Services Agreement between NetworkCore and the Partner. Where this page and your agreement differ, the agreement governs.
 
 Live component status: [status.networkcore.org](https://status.networkcore.org/)
 
@@ -33,12 +33,12 @@ Operational targets only. They are not guarantees, service levels or obligations
 
 | Metric | Target |
 |---|---|
-| Authorisation decision latency, NetworkCore internal path | p95 ≤ 300 ms, excluding third-party services |
+| Authorization decision latency, NetworkCore internal path | p95 ≤ 300 ms, excluding third-party services |
 | Webhook first delivery attempt | ≤ 10 seconds from event creation |
 | Webhook retry window | up to 24 hours, exponential backoff |
 | Reporting and dashboard refresh | ≤ 15 minutes after ledger posting |
 
-Session start depends on the charge point operator's hardware and management system. NetworkCore commits to its own authorisation path, not to the behaviour of equipment it does not operate.
+Session start depends on the charge point operator's hardware and management system. NetworkCore commits to its own authorization path, not to the behavior of equipment it does not operate.
 
 ## Support
 
