@@ -3,7 +3,7 @@ layout: null
 ---
 # NetworkCore documentation
 
-> The full public documentation of NetworkCore as one Markdown document: overview, CPO onboarding, DP API reference and sandbox. Source: https://developers.networkcore.org
+> The full public documentation of NetworkCore as one Markdown document: overview, CPO onboarding, DP API reference, sandbox and service levels. Source: https://developers.networkcore.org
 
 ---
 
@@ -20,3 +20,7 @@ layout: null
 ---
 
 {% include_relative sandbox.md %}
+
+---
+
+{% include_relative service-levels.md %}

@@ -13,6 +13,7 @@
   {%- when "cpo/onboarding.md" -%}{%- assign eyebrow = "Charging partners · OCPI 2.2.1" -%}
   {%- when "dp-api/reference.md" -%}{%- assign eyebrow = "Distribution partners · REST API" -%}
   {%- when "sandbox.md" -%}{%- assign eyebrow = "Testing" -%}
+  {%- when "service-levels.md" -%}{%- assign eyebrow = "Service commitments" -%}
   {%- else -%}{%- assign eyebrow = "Documentation" -%}
 {%- endcase -%}
 <title>{{ page_title }}</title>
@@ -70,6 +71,10 @@ try { var t = localStorage.getItem("nc-docs-theme"); if (t === "light" || t === 
     <p class="eyebrow">Test</p>
     <ul>
       <li><a href="{{ '/sandbox.html' | relative_url }}"{% if page.path == "sandbox.md" %} aria-current="page"{% endif %}>Sandbox</a></li>
+    </ul>
+    <p class="eyebrow">Service</p>
+    <ul>
+      <li><a href="{{ '/service-levels.html' | relative_url }}"{% if page.path == "service-levels.md" %} aria-current="page"{% endif %}>Service levels</a></li>
     </ul>
   </nav>
 
