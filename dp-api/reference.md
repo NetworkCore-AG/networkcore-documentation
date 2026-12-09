@@ -427,6 +427,7 @@ HTTP 201
 | `REQUEST_IN_PROGRESS` | 409 |
 | `TOKEN_ERROR` (driver could not be authorized at the charging partner) | 502 |
 | `SESSION_START_FAILED` | 502 |
+| `LOCATION_UNAVAILABLE` (could not read the location, retry shortly) | 503 |
 | `PRICING_UNAVAILABLE` (could not price the session, retry shortly) | 503 |
 | `BLOCKS_UNAVAILABLE` (could not check whether the charge point is blocked, retry shortly) | 503 |
 | `DRIVER_STATUS_UNAVAILABLE` (could not check whether the driver is blocked, retry shortly) | 503 |
