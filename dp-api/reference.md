@@ -879,10 +879,14 @@ One dispute, same shape as above. `status` is `UNDER_REVIEW`, then `ACCEPTED` or
 | --- | --- |
 | `DISPUTE_NOT_FOUND` | 404 |
 
-### `GET /sessions/{id}/evidence` (coming soon)
+### `GET /sessions/{id}/evidence`
 
 Returns the evidence PDF for a chargeback: session timeline, meter values, the charging partner's charge
-record and our checks.
+record and our checks. Only for your own `COMPLETED` sessions.
+
+| Error | HTTP |
+| --- | --- |
+| `SESSION_NOT_FOUND` (also a session not `COMPLETED`) | 404 |
 
 ### Event `dispute.updated` (coming soon)
 
