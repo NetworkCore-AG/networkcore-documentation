@@ -392,6 +392,7 @@ HTTP 201
 | `CHARGE_POINT_NOT_FOUND` | 404 |
 | `CONNECTOR_NOT_FOUND` | 404 |
 | `CHARGE_POINT_OCCUPIED` | 409 |
+| `CHARGE_POINT_UNAVAILABLE`（充电桩报告为故障、无法运行或规划中） | 409 |
 | `DRIVER_NOT_AT_LOCATION`（`position` 距站点太远） | 409 |
 | `AMBIGUOUS_LOCATION`（`location_id` 属于多个充电合作伙伴） | 409 |
 | `LOCATION_BLOCKED` | 409 |
@@ -522,6 +523,7 @@ HTTP 200
 | `location` 为 `null`（远离我们的站点） | 显示 `nearby`。 |
 | `409 DRIVER_NOT_AT_LOCATION`（距离超过 150 m 加 `accuracy_m`） | 再次调用 `GET /sessions/suggestion`，并显示其返回内容。 |
 | 没有位置（未允许定位，无 GPS） | 省略 `position`。充电会话仍会启动。 |
+| 启动后 3 分钟内未收到 `session.started` | 请司机插上充电枪并重新启动。 |
 | `session.started` 后 60 秒内无电流 | 调用 `POST /sessions/{id}/stop`。 |
 | 一个账户下有多辆车 | 发送相同的 `driver_ref`。 |
 
