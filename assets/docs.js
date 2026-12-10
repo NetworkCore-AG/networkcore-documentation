@@ -3,6 +3,7 @@
   "use strict";
   var doc = document.getElementById("content");
   if (!doc) return;
+  var L = window.NC_I18N || { optional: "Optional", soon: "Coming soon", required: "required", copy: "Copy", copied: "Copied", copy_code: "Copy code", copy_fail: "Could not copy", anchor: "Link to this section" };
 
   // ---- theme -------------------------------------------------------------
   var root = document.documentElement;
@@ -63,15 +64,15 @@
     var frag = document.createDocumentFragment();
     if (before) frag.appendChild(document.createTextNode(before));
     var kind = m[1].toLowerCase();
-    if (kind.indexOf("optional") === 0) frag.appendChild(tag("Optional", "tag-opt"));
-    if (kind.indexOf("coming soon") !== -1) frag.appendChild(tag("Coming soon", "tag-soon"));
+    if (kind.indexOf("optional") === 0) frag.appendChild(tag(L.optional, "tag-opt"));
+    if (kind.indexOf("coming soon") !== -1) frag.appendChild(tag(L.soon, "tag-soon"));
     if (after) frag.appendChild(document.createTextNode(after));
     n.parentNode.replaceChild(frag, n);
   });
 
   // "required" in a table becomes a label too
   doc.querySelectorAll("td strong").forEach(function (s) {
-    if (/^required/i.test(s.textContent.trim())) s.classList.add("tag", "tag-req");
+    if (/^required/i.test(s.textContent.trim())) { s.textContent = L.required; s.classList.add("tag", "tag-req"); }
   });
 
   // a table row that starts with an arrow is a subsection of the row above it
@@ -142,10 +143,10 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "copy";
-    btn.textContent = "Copy";
-    btn.setAttribute("aria-label", "Copy code");
+    btn.textContent = L.copy;
+    btn.setAttribute("aria-label", L.copy_code);
     btn.addEventListener("click", function () {
-      copyText(pre.textContent.replace(/\n$/, ""), function () { flash(btn, "Copied"); });
+      copyText(pre.textContent.replace(/\n$/, ""), function () { flash(btn, L.copied); });
     });
     box.appendChild(btn);
   });
@@ -155,8 +156,8 @@
   if (copyPage) {
     copyPage.addEventListener("click", function () {
       fetch(copyPage.dataset.md).then(function (r) { return r.text(); }).then(function (md) {
-        copyText(md, function () { flash(copyPage, "Copied"); });
-      }, function () { flash(copyPage, "Could not copy"); });
+        copyText(md, function () { flash(copyPage, L.copied); });
+      }, function () { flash(copyPage, L.copy_fail); });
     });
   }
 
@@ -166,7 +167,7 @@
     a.className = "anchor";
     a.href = "#" + h.id;
     a.textContent = "#";
-    a.setAttribute("aria-label", "Link to this section");
+    a.setAttribute("aria-label", L.anchor);
     h.appendChild(a);
   });
 

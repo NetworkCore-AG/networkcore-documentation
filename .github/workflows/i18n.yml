@@ -1,0 +1,12 @@
+name: Translations
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check translations are current
+        run: scripts/i18n-status.sh || echo "::warning title=Translations::A translation is missing or behind its English source. Update es/ and zh/, then run scripts/i18n-status.sh --stamp all."

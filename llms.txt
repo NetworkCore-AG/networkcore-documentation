@@ -22,3 +22,4 @@
 - [NetworkCore website](https://www.networkcore.org): the official source.
 - [Contact](https://www.networkcore.org/#contact): questions about an integration.
 - [Status](https://status.networkcore.org): live status of the services.
+- [Spanish](https://developers.networkcore.org/es/README.md) and [Chinese, Simplified](https://developers.networkcore.org/zh/README.md): the same pages in other languages, under `/es/` and `/zh/`.

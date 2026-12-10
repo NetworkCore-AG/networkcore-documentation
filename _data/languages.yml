@@ -1,0 +1,12 @@
+- code: en
+  dir: ""
+  label: EN
+  name: English
+- code: es
+  dir: es
+  label: ES
+  name: Español
+- code: zh-CN
+  dir: zh
+  label: 中文
+  name: 简体中文
