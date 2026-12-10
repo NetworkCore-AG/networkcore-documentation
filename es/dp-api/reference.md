@@ -421,6 +421,7 @@ HTTP 201
 | `CHARGE_POINT_NOT_FOUND` | 404 |
 | `CONNECTOR_NOT_FOUND` | 404 |
 | `CHARGE_POINT_OCCUPIED` | 409 |
+| `CHARGE_POINT_UNAVAILABLE` (el punto de carga figura fuera de servicio, inoperativo o planificado) | 409 |
 | `DRIVER_NOT_AT_LOCATION` (`position` está demasiado lejos de la ubicación) | 409 |
 | `AMBIGUOUS_LOCATION` (`location_id` pertenece a más de un socio de carga) | 409 |
 | `LOCATION_BLOCKED` | 409 |
@@ -554,6 +555,7 @@ HTTP 200
 | `location` es `null` (lejos de nuestras ubicaciones) | Muestra `nearby`. |
 | `409 DRIVER_NOT_AT_LOCATION` (a más de 150 m más `accuracy_m` de distancia) | Vuelve a llamar a `GET /sessions/suggestion` y muestra lo que devuelva. |
 | Sin posición (ubicación no permitida, sin GPS) | Omite `position`. La sesión igual inicia. |
+| Sin `session.started` 3 minutos después del inicio | Pide al conductor que conecte el auto y vuelva a iniciar. |
 | Sin corriente 60 segundos después de `session.started` | Llama a `POST /sessions/{id}/stop`. |
 | Varios autos en una cuenta | Envía el mismo `driver_ref`. |
 
