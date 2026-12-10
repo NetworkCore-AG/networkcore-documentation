@@ -3,3 +3,10 @@ description: Documentation for charge point operators and distribution partners 
 url: https://developers.networkcore.org
 baseurl: ""
 lang: en
+
+# translations live in /es and /zh; each page there sets its language
+defaults:
+  - scope: { path: "es" }
+    values: { lang: es, lang_dir: es }
+  - scope: { path: "zh" }
+    values: { lang: zh-CN, lang_dir: zh }

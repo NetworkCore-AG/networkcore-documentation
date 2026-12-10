@@ -1,0 +1,114 @@
+en:
+  description: Documentation for charge point operators and distribution partners connecting to NetworkCore.
+  documentation: Documentation
+  skip: Skip to content
+  menu: Menu
+  home_label: NetworkCore Documentation, home
+  theme: Switch between light and dark theme
+  language: Language
+  contact: Contact us
+  start: Start
+  guides: Guides
+  test: Test
+  service: Service
+  overview: Overview
+  cpo: CPO onboarding
+  dp: DP API reference
+  sandbox: Sandbox
+  levels: Service levels
+  copy_page: Copy page
+  view_md: View as Markdown
+  on_this_page: On this page
+  status: Status
+  eyebrow:
+    home: Overview
+    cpo: Charging partners · OCPI 2.2.1
+    dp: Distribution partners · REST API
+    sandbox: Testing
+    levels: Service commitments
+    other: Documentation
+  js:
+    optional: Optional
+    soon: Coming soon
+    required: required
+    copy: Copy
+    copied: Copied
+    copy_code: Copy code
+    copy_fail: Could not copy
+    anchor: Link to this section
+es:
+  description: Documentación para operadores de puntos de carga y socios de distribución que se conectan a NetworkCore.
+  documentation: Documentación
+  skip: Saltar al contenido
+  menu: Menú
+  home_label: Documentación de NetworkCore, inicio
+  theme: Cambiar entre tema claro y oscuro
+  language: Idioma
+  contact: Contáctanos
+  start: Inicio
+  guides: Guías
+  test: Pruebas
+  service: Servicio
+  overview: Resumen
+  cpo: Alta de CPO
+  dp: Referencia de la API de DP
+  sandbox: Sandbox
+  levels: Niveles de servicio
+  copy_page: Copiar página
+  view_md: Ver en Markdown
+  on_this_page: En esta página
+  status: Estado
+  eyebrow:
+    home: Resumen
+    cpo: Socios de carga · OCPI 2.2.1
+    dp: Socios de distribución · API REST
+    sandbox: Pruebas
+    levels: Compromisos de servicio
+    other: Documentación
+  js:
+    optional: Opcional
+    soon: Próximamente
+    required: obligatorio
+    copy: Copiar
+    copied: Copiado
+    copy_code: Copiar código
+    copy_fail: No se pudo copiar
+    anchor: Enlace a esta sección
+zh-CN:
+  description: 面向充电桩运营商和分销合作伙伴的 NetworkCore 对接文档。
+  documentation: 文档
+  skip: 跳到正文
+  menu: 菜单
+  home_label: NetworkCore 文档，首页
+  theme: 切换浅色/深色主题
+  language: 语言
+  contact: 联系我们
+  start: 开始
+  guides: 指南
+  test: 测试
+  service: 服务
+  overview: 概览
+  cpo: CPO 接入
+  dp: DP API 参考
+  sandbox: 沙盒
+  levels: 服务等级
+  copy_page: 复制页面
+  view_md: 查看 Markdown
+  on_this_page: 本页内容
+  status: 状态
+  eyebrow:
+    home: 概览
+    cpo: 充电合作伙伴 · OCPI 2.2.1
+    dp: 分销合作伙伴 · REST API
+    sandbox: 测试
+    levels: 服务承诺
+    other: 文档
+  js:
+    optional: 可选
+    soon: 即将推出
+    required: 必填
+    copy: 复制
+    copied: 已复制
+    copy_code: 复制代码
+    copy_fail: 复制失败
+    anchor: 链接到此章节

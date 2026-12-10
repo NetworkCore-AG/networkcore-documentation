@@ -216,3 +216,12 @@ h2:hover > .anchor, h3:hover > .anchor, h4:hover > .anchor, .anchor:focus { opac
 .site-footer a { color: var(--text-muted); }
 .site-footer a:hover { color: var(--text); }
 @media print { .topbar, .sidebar, .toc, .page-actions, .copy { display: none !important; } .shell { display: block; } }
+
+/* ---- language switcher and CJK text ---- */
+.lang { display: flex; gap: 2px; }
+.lang a { padding: 6px 8px; border-radius: 8px; color: var(--text-muted); font: 550 13px/1 var(--sans); text-decoration: none; }
+.lang a:hover { color: var(--text); }
+.lang a[aria-current] { color: var(--text); background: var(--surface-sunken); }
+html:lang(zh-CN) { --sans: "Inter", -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; --display: "Poppins", "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; }
+html:lang(zh-CN) .eyebrow, html:lang(zh-CN) .brand-sub { letter-spacing: .04em; }
+@media (max-width: 560px) { .lang a { padding: 6px; } }
