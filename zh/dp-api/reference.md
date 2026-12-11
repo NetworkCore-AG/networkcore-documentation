@@ -8,7 +8,7 @@
 | --- | --- |
 | 基础 URL | `https://dp.networkcore.org` |
 | 认证 | `Authorization: Bearer <api_key>` |
-| 格式 | JSON，金额含增值税，ISO 8601 UTC |
+| 格式 | JSON，金额含增值税，为十进制字符串（[金额](#amounts)），ISO 8601 UTC |
 
 ## 集成级别 {#integration-levels}
 
@@ -75,6 +75,19 @@
 - 每个响应都带有 `X-Correlation-ID`。报告问题时请提供它。
 - 当应答是对先前请求的重放时，带有 `Idempotent-Replayed: true`。
 
+### 金额 {#amounts}
+
+金额是以主单位表示的 JSON 字符串，例如 `"372.78"`。绝不是 JSON 数字。含增值税。
+
+| | |
+| --- | --- |
+| 请求 | 必须为正数，最多 2 位小数，小数点前最多 13 位。`"152.3"` 可接受。`"152.305"` 会被拒绝，绝不四舍五入。只有 `retail_total` 可以为 `"0"`。 |
+| 响应 | 补足 2 位小数：`"3.20"`、`"15.00"`。资费中的单价最多 4 位小数，不补零：`"8.9"`、`"15"`。 |
+| 币种 | `MXN`、`USD`、`EUR`、`CHF`、`CAD`、`GBP` |
+| 非金额 | `kwh`、`quantity`、`estimate` 和计数仍为 JSON 数字。 |
+
+JSON 数字、小数位过多、负数、应为正数却为零，或不支持的币种，都会返回 `422 INVALID_PARAMETER`。
+
 ### 列表和同步 {#lists-and-syncing}
 
 - `limit` 和 `offset`，响应中带有 `total_count`。
@@ -101,8 +114,8 @@
     "connector_id": "1",
     "start_time": "2026-10-01T15:30:41Z", "end_time": "2026-10-01T16:12:30Z",
     "kwh": 40.2, "currency": "MXN",
-    "total_cost": 372.78, "total_cost_status": "FINAL",
-    "cost_breakdown": [{ "type": "ENERGY", "amount": 357.78 }, { "type": "FLAT", "amount": 15.00 }],
+    "total_cost": "372.78", "total_cost_status": "FINAL",
+    "cost_breakdown": [{ "type": "ENERGY", "amount": "357.78" }, { "type": "FLAT", "amount": "15.00" }],
     "receipt_url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/receipt",
     "tax_invoice": { "status": "ISSUED", "url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/tax_invoice" },
     "created_at": "2026-10-01T15:30:02Z",
@@ -268,8 +281,8 @@ PENDING → ACTIVE → COMPLETED
     "currency": "MXN",
     "elements": [{
       "components": [
-        { "type": "ENERGY", "price": 8.90, "unit": "kWh" },
-        { "type": "FLAT",   "price": 15.00, "unit": "session" }
+        { "type": "ENERGY", "price": "8.9", "unit": "kWh" },
+        { "type": "FLAT",   "price": "15", "unit": "session" }
       ],
       "restrictions": { "start_time": "06:00", "end_time": "22:00", "day_of_week": null }
     }],
@@ -302,10 +315,10 @@ PENDING → ACTIVE → COMPLETED
   "data": {
     "currency": "MXN",
     "pricing_mode": "PUBLIC",
-    "total_incl_vat": 371.00,
+    "total_incl_vat": "371.00",
     "breakdown": [
-      { "type": "ENERGY", "quantity": 40, "unit": "kWh", "amount": 356.00 },
-      { "type": "FLAT",   "quantity": 1,  "unit": "session", "amount": 15.00 }
+      { "type": "ENERGY", "quantity": 40, "unit": "kWh", "amount": "356.00" },
+      { "type": "FLAT",   "quantity": 1,  "unit": "session", "amount": "15.00" }
     ],
     "valid_until": "2026-10-01T16:00:00Z"
   }
@@ -419,8 +432,8 @@ HTTP 201
     "connector_id": "1",
     "start_time": "2026-10-01T15:30:41Z", "end_time": "2026-10-01T16:12:30Z",
     "kwh": 40.2, "currency": "MXN",
-    "total_cost": 372.78, "total_cost_status": "FINAL",
-    "cost_breakdown": [{ "type": "ENERGY", "amount": 357.78 }, { "type": "FLAT", "amount": 15.00 }],
+    "total_cost": "372.78", "total_cost_status": "FINAL",
+    "cost_breakdown": [{ "type": "ENERGY", "amount": "357.78" }, { "type": "FLAT", "amount": "15.00" }],
     "receipt_url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/receipt",
     "tax_invoice": { "status": "ISSUED", "url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/tax_invoice" },
     "created_at": "2026-10-01T15:30:02Z",
@@ -469,8 +482,8 @@ HTTP 201
 
 | 请求体字段 | 含义 |
 | --- | --- |
-| `amount` **required** | 含增值税 |
-| `currency` **required** | 充电会话的 `currency` |
+| `amount` **required** | 字符串，例如 `"152.30"`，0 或更大。含增值税 |
+| `currency` **required** | 充电会话的 `currency`，须为支持的币种之一 |
 
 | 错误 | HTTP |
 | --- | --- |
@@ -629,8 +642,8 @@ HTTP 402
     "connector_id": "1",
     "start_time": "2026-10-01T15:30:41Z", "end_time": "2026-10-01T16:12:30Z",
     "kwh": 40.2, "currency": "MXN",
-    "total_cost": 372.78, "total_cost_status": "FINAL",
-    "cost_breakdown": [{ "type": "ENERGY", "amount": 357.78 }, { "type": "FLAT", "amount": 15.00 }],
+    "total_cost": "372.78", "total_cost_status": "FINAL",
+    "cost_breakdown": [{ "type": "ENERGY", "amount": "357.78" }, { "type": "FLAT", "amount": "15.00" }],
     "receipt_url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/receipt",
     "tax_invoice": { "status": "ISSUED", "url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/tax_invoice" },
     "created_at": "2026-10-01T15:30:02Z",
@@ -691,15 +704,15 @@ HTTP 201
 | --- | --- |
 | `reference` **required** | 您为这笔付款设置的 ID，最多 200 个字符 |
 | `paid_at` **required** | 您收款的时间，ISO 8601 |
-| `currency` **required** | ISO 4217，例如 `MXN` |
-| `sessions` **required** | 1 到 100 项，每项包含 `session_id` 和 `amount` |
+| `currency` **required** | 支持的币种，例如 `MXN` |
+| `sessions` **required** | 1 到 100 项，每项包含 `session_id` 和 `amount`（字符串，例如 `"372.78"`，大于 0） |
 
 ```json
 {
   "reference": "PAY-2026-10-03-001",
   "paid_at": "2026-10-03T09:00:00Z",
   "currency": "MXN",
-  "sessions": [{ "session_id": "ses_7Hq2Lx", "amount": 372.78 }]
+  "sessions": [{ "session_id": "ses_7Hq2Lx", "amount": "372.78" }]
 }
 ```
 
@@ -798,7 +811,7 @@ PDF 就绪时发送一次。带有 `session_id`、`reference` 和税务发票 `u
 | 请求体字段 | 含义 |
 | --- | --- |
 | `type` **required** | `REFUND`, `CHARGEBACK`, `BILLING_ERROR` |
-| `amount` **required** | 争议金额，不超过该充电会话的 `total_cost` |
+| `amount` **required** | 字符串，例如 `"120.00"`，大于 0，使用该充电会话的币种。不超过该会话的 `total_cost` 减去此前已接受的争议退回的金额 |
 | `reason` | 最多 500 个字符 |
 
 ```json
@@ -808,7 +821,7 @@ PDF 就绪时发送一次。带有 `session_id`、`reference` 和税务发票 `u
     "session_id": "ses_7Hq2Lx",
     "reference": "ORDER-20261001-000231",
     "type": "CHARGEBACK",
-    "amount": 120.00,
+    "amount": "120.00",
     "currency": "MXN",
     "reason": "Card reported stolen",
     "status": "UNDER_REVIEW",
@@ -825,6 +838,7 @@ PDF 就绪时发送一次。带有 `session_id`、`reference` 和税务发票 `u
 | `DISPUTE_WINDOW_CLOSED` | 409 |
 | `DISPUTE_ALREADY_OPEN` | 409 |
 | `SESSION_PRICE_CHANGED`（请重试） | 409 |
+| `CURRENCY_NOT_SUPPORTED`（该会话的计价币种不支持争议） | 409 |
 | `SESSION_NOT_FOUND` | 404 |
 
 ### `GET /disputes/{id}`
@@ -845,7 +859,7 @@ PDF 就绪时发送一次。带有 `session_id`、`reference` 和税务发票 `u
 
 ### 事件 `dispute.updated` (coming soon) {#event-disputeupdated-coming-soon}
 
-带有 `reference`、`status` 和 `outcome`。
+带有 `reference`、`status` 和 `outcome`（`outcome.amount` 为字符串）。
 
 </details>
 
