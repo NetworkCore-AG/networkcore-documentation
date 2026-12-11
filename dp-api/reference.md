@@ -9,7 +9,7 @@ show current availability and prices, start and stop charging, follow every sess
 | --- | --- |
 | Base URL | `https://dp.networkcore.org` |
 | Auth | `Authorization: Bearer <api_key>` |
-| Format | JSON, amounts incl. VAT, ISO 8601 UTC |
+| Format | JSON, amounts incl. VAT as decimal strings ([Amounts](#amounts)), ISO 8601 UTC |
 
 ## Integration levels
 
@@ -84,6 +84,20 @@ sessions, `POST /payments` and `POST /sessions/{id}/payment-failed`. Too many re
 - `X-Correlation-ID` on every response. Quote it when you report a problem.
 - `Idempotent-Replayed: true` when an answer is a replay of an earlier request.
 
+### Amounts
+
+Money is a JSON string in main units, such as `"372.78"`. Never a JSON number. VAT included.
+
+| | |
+| --- | --- |
+| Requests | Positive, at most 2 decimals, at most 13 digits before the decimal point. `"152.3"` is accepted. `"152.305"` is refused, never rounded. Only `retail_total` may be `"0"`. |
+| Responses | Padded to 2 decimals: `"3.20"`, `"15.00"`. Unit prices in tariffs have up to 4 decimals, not padded: `"8.9"`, `"15"`. |
+| Currencies | `MXN`, `USD`, `EUR`, `CHF`, `CAD`, `GBP` |
+| Not money | `kwh`, `quantity`, `estimate` and counts stay JSON numbers. |
+
+A JSON number, too many decimals, a negative amount, zero where it must be positive, or an unsupported
+currency returns `422 INVALID_PARAMETER`.
+
 ### Lists and syncing
 
 - `limit` and `offset`, with `total_count` in the response.
@@ -112,8 +126,8 @@ body as `GET /sessions/{id}`:
     "connector_id": "1",
     "start_time": "2026-10-01T15:30:41Z", "end_time": "2026-10-01T16:12:30Z",
     "kwh": 40.2, "currency": "MXN",
-    "total_cost": 372.78, "total_cost_status": "FINAL",
-    "cost_breakdown": [{ "type": "ENERGY", "amount": 357.78 }, { "type": "FLAT", "amount": 15.00 }],
+    "total_cost": "372.78", "total_cost_status": "FINAL",
+    "cost_breakdown": [{ "type": "ENERGY", "amount": "357.78" }, { "type": "FLAT", "amount": "15.00" }],
     "receipt_url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/receipt",
     "tax_invoice": { "status": "ISSUED", "url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/tax_invoice" },
     "created_at": "2026-10-01T15:30:02Z",
@@ -297,8 +311,8 @@ your agreement, VAT included.
     "currency": "MXN",
     "elements": [{
       "components": [
-        { "type": "ENERGY", "price": 8.90, "unit": "kWh" },
-        { "type": "FLAT",   "price": 15.00, "unit": "session" }
+        { "type": "ENERGY", "price": "8.9", "unit": "kWh" },
+        { "type": "FLAT",   "price": "15", "unit": "session" }
       ],
       "restrictions": { "start_time": "06:00", "end_time": "22:00", "day_of_week": null }
     }],
@@ -331,10 +345,10 @@ What a charge will cost your driver at this connector, with your agreement appli
   "data": {
     "currency": "MXN",
     "pricing_mode": "PUBLIC",
-    "total_incl_vat": 371.00,
+    "total_incl_vat": "371.00",
     "breakdown": [
-      { "type": "ENERGY", "quantity": 40, "unit": "kWh", "amount": 356.00 },
-      { "type": "FLAT",   "quantity": 1,  "unit": "session", "amount": 15.00 }
+      { "type": "ENERGY", "quantity": 40, "unit": "kWh", "amount": "356.00" },
+      { "type": "FLAT",   "quantity": 1,  "unit": "session", "amount": "15.00" }
     ],
     "valid_until": "2026-10-01T16:00:00Z"
   }
@@ -451,8 +465,8 @@ the last estimate).
     "connector_id": "1",
     "start_time": "2026-10-01T15:30:41Z", "end_time": "2026-10-01T16:12:30Z",
     "kwh": 40.2, "currency": "MXN",
-    "total_cost": 372.78, "total_cost_status": "FINAL",
-    "cost_breakdown": [{ "type": "ENERGY", "amount": 357.78 }, { "type": "FLAT", "amount": 15.00 }],
+    "total_cost": "372.78", "total_cost_status": "FINAL",
+    "cost_breakdown": [{ "type": "ENERGY", "amount": "357.78" }, { "type": "FLAT", "amount": "15.00" }],
     "receipt_url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/receipt",
     "tax_invoice": { "status": "ISSUED", "url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/tax_invoice" },
     "created_at": "2026-10-01T15:30:02Z",
@@ -501,8 +515,8 @@ Wholesale partners only: the price you charged your driver, once the session is 
 
 | Body field | Meaning |
 | --- | --- |
-| `amount` **required** | Incl. VAT |
-| `currency` **required** | The session's `currency` |
+| `amount` **required** | A string such as `"152.30"`, 0 or more. Incl. VAT |
+| `currency` **required** | The session's `currency`, one of the supported currencies |
 
 | Error | HTTP |
 | --- | --- |
@@ -663,8 +677,8 @@ Every change to a running session reaches you as a webhook, and `GET /sessions/{
     "connector_id": "1",
     "start_time": "2026-10-01T15:30:41Z", "end_time": "2026-10-01T16:12:30Z",
     "kwh": 40.2, "currency": "MXN",
-    "total_cost": 372.78, "total_cost_status": "FINAL",
-    "cost_breakdown": [{ "type": "ENERGY", "amount": 357.78 }, { "type": "FLAT", "amount": 15.00 }],
+    "total_cost": "372.78", "total_cost_status": "FINAL",
+    "cost_breakdown": [{ "type": "ENERGY", "amount": "357.78" }, { "type": "FLAT", "amount": "15.00" }],
     "receipt_url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/receipt",
     "tax_invoice": { "status": "ISSUED", "url": "https://dp.networkcore.org/sessions/ses_7Hq2Lx/tax_invoice" },
     "created_at": "2026-10-01T15:30:02Z",
@@ -727,15 +741,15 @@ is unblocked when none is left.
 | --- | --- |
 | `reference` **required** | Your own ID for this payment, up to 200 characters |
 | `paid_at` **required** | When you collected it, ISO 8601 |
-| `currency` **required** | ISO 4217, e.g. `MXN` |
-| `sessions` **required** | 1 to 100 items, each with `session_id` and `amount` |
+| `currency` **required** | A supported currency, e.g. `MXN` |
+| `sessions` **required** | 1 to 100 items, each with `session_id` and `amount`, a string such as `"372.78"` above 0 |
 
 ```json
 {
   "reference": "PAY-2026-10-03-001",
   "paid_at": "2026-10-03T09:00:00Z",
   "currency": "MXN",
-  "sessions": [{ "session_id": "ses_7Hq2Lx", "amount": 372.78 }]
+  "sessions": [{ "session_id": "ses_7Hq2Lx", "amount": "372.78" }]
 }
 ```
 
@@ -842,7 +856,7 @@ ended. The session's money stays on hold until we decide. One open dispute per s
 | Body field | Meaning |
 | --- | --- |
 | `type` **required** | `REFUND`, `CHARGEBACK`, `BILLING_ERROR` |
-| `amount` **required** | Disputed amount, at most the session's `total_cost` |
+| `amount` **required** | A string such as `"120.00"`, above 0, in the session's currency. At most the session's `total_cost` minus what earlier accepted disputes gave back |
 | `reason` | Up to 500 characters |
 
 ```json
@@ -852,7 +866,7 @@ ended. The session's money stays on hold until we decide. One open dispute per s
     "session_id": "ses_7Hq2Lx",
     "reference": "ORDER-20261001-000231",
     "type": "CHARGEBACK",
-    "amount": 120.00,
+    "amount": "120.00",
     "currency": "MXN",
     "reason": "Card reported stolen",
     "status": "UNDER_REVIEW",
@@ -869,6 +883,7 @@ ended. The session's money stays on hold until we decide. One open dispute per s
 | `DISPUTE_WINDOW_CLOSED` | 409 |
 | `DISPUTE_ALREADY_OPEN` | 409 |
 | `SESSION_PRICE_CHANGED` (try again) | 409 |
+| `CURRENCY_NOT_SUPPORTED` (the session is priced in a currency disputes don't support) | 409 |
 | `SESSION_NOT_FOUND` | 404 |
 
 ### `GET /disputes/{id}`
@@ -891,7 +906,7 @@ record and our checks. Only for your own `COMPLETED` sessions.
 
 ### Event `dispute.updated` (coming soon)
 
-Carries `reference`, `status` and `outcome`.
+Carries `reference`, `status` and `outcome` (`outcome.amount` is a string).
 
 </details>
 
