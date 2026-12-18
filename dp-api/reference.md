@@ -901,8 +901,17 @@ ended. The session's money stays on hold until we decide. One open dispute per s
 
 ### `GET /disputes/{id}`
 
-One dispute, same shape as above. `status` is `UNDER_REVIEW`, then `ACCEPTED` or `REJECTED`
-(coming soon).
+One dispute, same shape as above. `status` is `UNDER_REVIEW`, then `ACCEPTED` or `REJECTED`.
+`outcome` says what an `ACCEPTED` dispute gives back; it is `null` otherwise.
+
+```json
+"outcome": { "amount": "120.00", "currency": "MXN", "effect": "REDUCE_AMOUNT_DUE" }
+```
+
+| `effect` | Meaning |
+| --- | --- |
+| `REDUCE_AMOUNT_DUE` | You had not paid the session yet: pay `amount` less |
+| `SET_OFF_NEXT_SETTLEMENT` | You had paid it: `amount` comes off your next settlement |
 
 | Error | HTTP |
 | --- | --- |
@@ -917,9 +926,10 @@ record and our checks. Only for your own `COMPLETED` sessions.
 | --- | --- |
 | `SESSION_NOT_FOUND` (also a session not `COMPLETED`) | 404 |
 
-### Event `dispute.updated` (coming soon)
+### Event `dispute.updated`
 
-Carries `reference`, `status` and `outcome` (`outcome.amount` is a string).
+Sent when we decide a dispute. Carries `id`, `session_id`, `reference`, `status` and `outcome`,
+as in `GET /disputes/{id}`.
 
 </details>
 
