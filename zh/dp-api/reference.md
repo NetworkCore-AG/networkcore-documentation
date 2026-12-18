@@ -448,6 +448,17 @@ HTTP 201
 
 `retail_total`：仅限批发，即您在 [`PUT /sessions/{id}/retail_total`](#put-sessionsidretail_total) 中发送的值。在此之前为 `null`。
 
+`failure_reason`：`FAILED` 充电会话未能启动的原因，`session.failed` 中也包含此字段。其他状态下为 `null`。
+
+| `failure_reason` | 含义 |
+| --- | --- |
+| `CHARGE_POINT_OCCUPIED` | 充电桩正在使用中 |
+| `CHARGE_POINT_UNAVAILABLE` | 充电桩故障 |
+| `CHARGE_POINT_NO_RESPONSE` | 充电桩没有响应 |
+| `START_REJECTED` | 充电合作伙伴拒绝了启动 |
+| `START_FAILED` | 发送到充电桩的过程中出错 |
+| `START_NOT_CONFIRMED` | 启动从未得到确认 |
+
 错误：`SESSION_NOT_FOUND` 404
 
 ### `GET /sessions`

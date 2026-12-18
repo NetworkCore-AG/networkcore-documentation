@@ -481,6 +481,17 @@ la última estimación).
 
 `retail_total`: solo mayorista, lo que enviaste en [`PUT /sessions/{id}/retail_total`](#put-sessionsidretail_total). `null` hasta entonces.
 
+`failure_reason`: por qué una sesión `FAILED` nunca inició, también en `session.failed`. `null` en los demás estados.
+
+| `failure_reason` | Significado |
+| --- | --- |
+| `CHARGE_POINT_OCCUPIED` | El cargador está en uso |
+| `CHARGE_POINT_UNAVAILABLE` | El cargador está fuera de servicio |
+| `CHARGE_POINT_NO_RESPONSE` | El cargador no respondió |
+| `START_REJECTED` | El socio de carga rechazó el inicio |
+| `START_FAILED` | Un error en el camino al cargador |
+| `START_NOT_CONFIRMED` | El inicio nunca se confirmó |
+
 Errores: `SESSION_NOT_FOUND` 404
 
 ### `GET /sessions`
