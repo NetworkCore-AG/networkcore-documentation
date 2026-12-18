@@ -901,8 +901,17 @@ terminó. El dinero de la sesión queda retenido hasta que decidamos. Una disput
 
 ### `GET /disputes/{id}`
 
-Una disputa, con la misma estructura que arriba. `status` es `UNDER_REVIEW`, luego `ACCEPTED` o `REJECTED`
-(coming soon).
+Una disputa, con la misma estructura que arriba. `status` es `UNDER_REVIEW`, luego `ACCEPTED` o `REJECTED`.
+`outcome` dice lo que devuelve una disputa `ACCEPTED`; en otro caso es `null`.
+
+```json
+"outcome": { "amount": "120.00", "currency": "MXN", "effect": "REDUCE_AMOUNT_DUE" }
+```
+
+| `effect` | Significado |
+| --- | --- |
+| `REDUCE_AMOUNT_DUE` | Aún no habías pagado la sesión: paga `amount` menos |
+| `SET_OFF_NEXT_SETTLEMENT` | Ya la habías pagado: `amount` se descuenta de tu próxima liquidación |
 
 | Error | HTTP |
 | --- | --- |
@@ -917,9 +926,10 @@ socio de carga y nuestras verificaciones. Solo para tus propias sesiones `COMPLE
 | --- | --- |
 | `SESSION_NOT_FOUND` (también una sesión que no está `COMPLETED`) | 404 |
 
-### Evento `dispute.updated` (coming soon) {#event-disputeupdated-coming-soon}
+### Evento `dispute.updated` {#event-disputeupdated}
 
-Lleva `reference`, `status` y `outcome` (`outcome.amount` es una cadena).
+Se envía cuando decidimos una disputa. Lleva `id`, `session_id`, `reference`, `status` y `outcome`,
+como en `GET /disputes/{id}`.
 
 </details>
 

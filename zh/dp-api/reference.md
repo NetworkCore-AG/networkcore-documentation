@@ -856,7 +856,17 @@ PDF 就绪时发送一次。带有 `session_id`、`reference` 和税务发票 `u
 
 ### `GET /disputes/{id}`
 
-一个争议，结构与上文相同。`status` 为 `UNDER_REVIEW`，然后是 `ACCEPTED` 或 `REJECTED` (coming soon)。
+一个争议，结构与上文相同。`status` 为 `UNDER_REVIEW`，然后是 `ACCEPTED` 或 `REJECTED`。
+`outcome` 说明 `ACCEPTED` 的争议退还的金额；其他情况下为 `null`。
+
+```json
+"outcome": { "amount": "120.00", "currency": "MXN", "effect": "REDUCE_AMOUNT_DUE" }
+```
+
+| `effect` | 含义 |
+| --- | --- |
+| `REDUCE_AMOUNT_DUE` | 您尚未支付该充电会话：少付 `amount` |
+| `SET_OFF_NEXT_SETTLEMENT` | 您已支付：`amount` 从您的下一次结算中扣除 |
 
 | 错误 | HTTP |
 | --- | --- |
@@ -870,9 +880,9 @@ PDF 就绪时发送一次。带有 `session_id`、`reference` 和税务发票 `u
 | --- | --- |
 | `SESSION_NOT_FOUND`（充电会话不是 `COMPLETED` 时也是） | 404 |
 
-### 事件 `dispute.updated` (coming soon) {#event-disputeupdated-coming-soon}
+### 事件 `dispute.updated` {#event-disputeupdated}
 
-带有 `reference`、`status` 和 `outcome`（`outcome.amount` 为字符串）。
+在我们对争议作出决定时发送。带有 `id`、`session_id`、`reference`、`status` 和 `outcome`，与 `GET /disputes/{id}` 相同。
 
 </details>
 
