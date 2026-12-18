@@ -423,6 +423,8 @@ HTTP 201
 }
 ```
 
+If `session.started` does not arrive within 3 minutes of the start, ask the driver to plug in the car and start again.
+
 | Error | HTTP |
 | --- | --- |
 | `MISSING_FIELD` | 422 |
@@ -580,7 +582,6 @@ HTTP 200
 | `location` is `null` (away from our locations) | Show `nearby`. |
 | `409 DRIVER_NOT_AT_LOCATION` (more than 150 m plus `accuracy_m` away) | Call `GET /sessions/suggestion` again and show what it returns. |
 | No position (location not allowed, no GPS) | Leave out `position`. The session still starts. |
-| No `session.started` 3 minutes after the start | Ask the driver to plug in the car and start again. |
 | No current 60 seconds after `session.started` | Call `POST /sessions/{id}/stop`. |
 | Several cars on one account | Send the same `driver_ref`. |
 
