@@ -481,6 +481,17 @@ the last estimate).
 
 `retail_total`: wholesale only, what you sent in [`PUT /sessions/{id}/retail_total`](#put-sessionsidretail_total). `null` until then.
 
+`failure_reason`: why a `FAILED` session never started, also in `session.failed`. `null` on other statuses.
+
+| `failure_reason` | Meaning |
+| --- | --- |
+| `CHARGE_POINT_OCCUPIED` | The charger is in use |
+| `CHARGE_POINT_UNAVAILABLE` | The charger is out of order |
+| `CHARGE_POINT_NO_RESPONSE` | The charger did not answer |
+| `START_REJECTED` | The charging partner refused the start |
+| `START_FAILED` | An error on the way to the charger |
+| `START_NOT_CONFIRMED` | The start was never confirmed |
+
 Errors: `SESSION_NOT_FOUND` 404
 
 ### `GET /sessions`
